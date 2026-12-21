@@ -1,17 +1,40 @@
-import { useState, type SubmitEvent } from "react";
+import { useState, useEffect, type SubmitEvent } from "react";
 import { Send } from "lucide-react";
 
 export default function App() {
-  type Role = "user" | "assistant";
+  type ChatRole = "user" | "assistant";
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
   type Message = {
-    id: string;
-    role: Role;
+    id: number | null;
+    role: ChatRole;
     content: string;
+    createdAt: string;
   };
 
   const [text, setText] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
+
+  //アクセス時の処理
+  useEffect(() => {
+    async function loadMessages() {
+      try {
+        const res = await fetch(`http://${API_BASE_URL}/api/messages`);
+        if (!res.ok) {
+          throw new Error(`HTTP error status:  ${res.status}`);
+        }
+        const history = await res.json();
+        setMessages(history);
+      } catch (err) {
+        console.error(err);
+      }
+
+    }
+
+    loadMessages();
+  }, []);
+
+
 
   //メッセージが送信されたときの処理
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
@@ -22,9 +45,15 @@ export default function App() {
     if (!trimmed) return;
 
     //送信されたメッセージを一覧の末尾に追加
+    const tempId = -Date.now();
     setMessages((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), role: "user", content: trimmed },
+      {
+        id: tempId,
+        role: "user",
+        content: trimmed,
+        createdAt: new Date().toISOString(),
+      },
     ]);
 
     //入力ボックスを空にする
@@ -32,30 +61,60 @@ export default function App() {
 
     //バックエンドにメッセージを送って返信を受け取る
     try {
-      const res = await fetch("http://localhost:8080/api/hello", {
+      const response = await fetch(`${API_BASE_URL}/api/messages`, {
         method: "POST",
         headers: {
-          "Content-Type": "text/plain",
+          "Content-Type": "application/json",
         },
-        body: trimmed,
+        body: JSON.stringify({ content: trimmed })
       });
-      const bodyText = await res.text();
-      setMessages((prev) => [
-        ...prev,
-        { id: crypto.randomUUID(), role: "assistant", content: bodyText },
-      ]);
+
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+      }
+      const responseMessages = await response.json();
+      const userResponse = responseMessages[0];
+      const aiResponse = responseMessages[1];
+
+      //ユーザーの仮メッセージデータを実データに書き換える
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === tempId
+            ? {
+                ...msg,
+                id: userResponse.id,
+                createdAt: userResponse.createdAt,
+              }
+            : msg,
+        ),
+      );
+
+      //aiの返答をメッセージ配列に格納
+      setMessages((prev) => [...prev, aiResponse]);
     } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        { id: crypto.randomUUID(), role: "assistant", content: String(err) },
-      ]);
+      console.error(err);
     }
   };
 
+  const handleDelete = async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/messages`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP error status: ${res.status}`);
+      }
+      setMessages([]);
+    } catch (err) {
+      console.error("削除エラー", err)
+    }
+  }
+
   return (
     <div className="flex flex-col h-dvh">
-      <header className="bg-gray-300 p-3 font-medium sticky top-0">
+      <header className="bg-gray-300 p-3 font-medium sticky top-0 flex">
         <p>AIチャット</p>
+        <button type="button" onClick={() => handleDelete()} className=" bg-gray-100 rounded-md ml-auto p-1">履歴を削除</button>
       </header>
 
       <main className="flex-1 bg-gray-100 pb-32">
