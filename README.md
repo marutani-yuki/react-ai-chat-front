@@ -1,75 +1,33 @@
-# React + TypeScript + Vite
+# AI Chat App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+AIAPIと連携した、フルスタックのAIチャットWEBアプリです。
+フロントエンドをReact / TypeScript で構築し、バックエンド Spring Bootと連携しています。
 
-Currently, two official plugins are available:
+## リンク
+- **公開URL**: https://marutani-yuki.github.io/react-ai-chat-frontend/
+- **パックエンドリポジトリ**: https://github.com/marutani-yuki/spring-boot-ai-chat-backend
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 開発の背景
 
-## React Compiler
+LLMをアプリケーションに組み込み、フロントエンド、バックエンドをすべて作成する経験を積むために開発しました。
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 主な機能
+- ユーザー認証
+- AIとのリアルタイムチャット、会話の永続化
 
-## Expanding the ESLint configuration
+## 使用技術
+### フロントエンド（本リポジトリ）
+- **言語 / フレームワーク**: TypeScript / React / Vite
+- **スタイリング**: Tailwind CSS v4
+- **ホスティング / CI/CD**: GitHub Pages / GitHub Actions
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### バックエンド（別リポジトリ）
+- **言語 / フレームワーク**: Java /Spring Boot 4.2.0 / Spring AI
+- **認証**: Spring Security (セッションベース認証)
+- **DB**: PostgreSQL (本番: Neon / ローカル: PostgreSQL 18)
+- **AI / インフラ**: Groq API(`openai/gpt-oss-120b`) / Docker / Render
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+## 技術的なこだわり・工夫した点
+- **Spring AI Groq API連携**
+- **セッション認証とCROS設定**
+- **Tailwindを使ったスタイリング**
